@@ -10,6 +10,8 @@ dependencies = [
   "scikit-learn",
   "matplotlib",
   "opencv-python-headless>=5.1.0.95",
+  "tensorflow>=2.22.0",
+  "pyyaml>=6.0.4",
 ]
 
 [dependency-groups]
@@ -17,6 +19,8 @@ dev = [
   "pytest",
   "ruff",
   "ipykernel",
+  "nbconvert>=7.17.2",
+  "nbformat>=5.11.1",
 ]
 
 [build-system]

@@ -1,6 +1,6 @@
 # 03 — Data preparation
 
-Status: contract accepted on 2026-11-21. Code is not started.
+Status: contract accepted on 2026-11-21. Implemented on 2026-11-30 in `brain_tumor_ai/preparation/`, settings in `configs/baseline.yaml`. See the implementation notes at the end.
 
 Preparation runs after data understanding and before any TensorFlow training. The module will be `brain_tumor_ai/preparation/`. Images are handled with OpenCV (`cv2`), dependency `opencv-python-headless`. Tests use synthetic images under `fixtures/`, never real MRI.
 
@@ -39,3 +39,13 @@ Resize and division by 255 are deterministic. They are not estimated from data. 
 ## Credentials
 
 If a Kaggle download needs a token, the variable names go in `.env.example` and the values stay in `.env`. Real scans are not pasted into chat, issues, commit messages, or fixtures.
+
+## Implementation notes (2026-11-30)
+
+- Realized split: train 4480, validation 1120 (280 per class). `Testing`: 1600 files, held out.
+- No statistic is fitted on images: only grayscale, resize and division by 255.
+- Tests build synthetic images in a temporary folder instead of `fixtures/`.
+- Open gap: "a path in both train and test is refused" has no unit test. The notebook only asserts
+  that no SHA-256 is shared.
+- Open decision: near duplicates (resized or re-saved copies) are not grouped in the split. The
+  notebook reports validation with and without them.
