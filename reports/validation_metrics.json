@@ -1,0 +1,112 @@
+{
+  "date_data": {
+    "nickparvar": "2026-11-21",
+    "brisc2025_v6": "2026-11-30"
+  },
+  "split": {
+    "train": 4480,
+    "validation": 1120,
+    "test_held_out": 1600
+  },
+  "plane_pool": 4025,
+  "plane_validation": {
+    "n": 772,
+    "macro_f1": 0.9935890999543896,
+    "accuracy": 0.9935233160621761
+  },
+  "metadata_control": {
+    "n": 1120,
+    "macro_f1": 0.617861978989989,
+    "accuracy": 0.6214285714285714
+  },
+  "runs": [
+    {
+      "variant": "baseline",
+      "seed": 42,
+      "epochs": 27,
+      "best_epoch": 19,
+      "n": 1120,
+      "macro_f1": 0.9023201582534597,
+      "accuracy": 0.9035714285714286
+    },
+    {
+      "variant": "baseline",
+      "seed": 43,
+      "epochs": 20,
+      "best_epoch": 12,
+      "n": 1120,
+      "macro_f1": 0.8184916063235207,
+      "accuracy": 0.8205357142857143
+    },
+    {
+      "variant": "baseline",
+      "seed": 44,
+      "epochs": 28,
+      "best_epoch": 20,
+      "n": 1120,
+      "macro_f1": 0.8712999648956959,
+      "accuracy": 0.8696428571428572
+    },
+    {
+      "variant": "plane",
+      "seed": 42,
+      "epochs": 30,
+      "best_epoch": 22,
+      "n": 1120,
+      "macro_f1": 0.8671684075980076,
+      "accuracy": 0.8669642857142857
+    },
+    {
+      "variant": "plane",
+      "seed": 43,
+      "epochs": 25,
+      "best_epoch": 17,
+      "n": 1120,
+      "macro_f1": 0.8945080237779284,
+      "accuracy": 0.8955357142857143
+    },
+    {
+      "variant": "plane",
+      "seed": 44,
+      "epochs": 23,
+      "best_epoch": 15,
+      "n": 1120,
+      "macro_f1": 0.8608560000174248,
+      "accuracy": 0.8598214285714286
+    }
+  ],
+  "selected": "baseline",
+  "selected_seed_report": {
+    "all": {
+      "n": 1120,
+      "macro_f1": 0.9023201582534597,
+      "accuracy": 0.9035714285714286
+    },
+    "without_near_duplicates": {
+      "n": 993,
+      "macro_f1": 0.8924643086857504,
+      "accuracy": 0.8952668680765358
+    },
+    "by_plane": {
+      "ax": {
+        "n": 527.0,
+        "macro_f1": 0.8753338837584992,
+        "accuracy": 0.8937381404174574,
+        "classes": 4.0
+      },
+      "co": {
+        "n": 322.0,
+        "macro_f1": 0.9060668811242165,
+        "accuracy": 0.9161490683229814,
+        "classes": 4.0
+      },
+      "sa": {
+        "n": 271.0,
+        "macro_f1": 0.8947160583108134,
+        "accuracy": 0.9077490774907749,
+        "classes": 4.0
+      }
+    }
+  },
+  "testing_scored": false
+}

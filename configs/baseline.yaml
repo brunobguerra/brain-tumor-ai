@@ -1,0 +1,22 @@
+# Cycle 1 baseline. Paths are relative to the project root.
+paths:
+  nickparvar: data/raw/brain-tumor-mri-dataset
+  brisc: data/raw/brisc2025/brisc2025/classification_task
+  interim: data/interim
+  models: models
+  reports: reports
+seed: 42
+validation_fraction: 0.2
+image_size: 128
+matching:
+  plane_transfer_min_r: 0.97   # equal bytes or r >= this transfers a BRISC plane label
+  exclusion_min_r: 0.95        # a BRISC file this close to validation or Testing is dropped
+  near_duplicate_min_r: 0.95   # together with dHash distance 0
+plane:
+  uncertain_below: 0.80        # fixed before training, not tuned
+training:
+  batch_size: 64
+  max_epochs: 40
+  patience: 8
+  learning_rate: 0.001
+  seeds: [42, 43, 44]          # the first seed gives the saved reference model

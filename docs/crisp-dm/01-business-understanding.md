@@ -38,3 +38,13 @@ In order: data understanding, data preparation, the TensorFlow baseline, extract
 ## Open checks
 
 - Counts, image sizes, color modes, and hash overlap between `Training` and `Testing` are unverified until the data-understanding notebook runs.
+
+## Amendment 2026-11-30: plane first
+
+The pipeline now starts by identifying the MRI plane (axial, coronal, sagittal), then classifies.
+The question, metric and test rule above do not change. The plane variant of the classifier replaces
+the image-only baseline only if its mean validation macro-F1 over 3 seeds beats the baseline mean by
+more than the larger seed standard deviation. In the first run it did not.
+
+Plane labels come from BRISC 2025, which is derived from Nickparvar. Every BRISC file equal or close
+to a validation or `Testing` file is excluded from plane training.
