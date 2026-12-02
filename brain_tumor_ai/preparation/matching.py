@@ -5,6 +5,8 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 from PIL import Image
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import connected_components
 
 
 @dataclass
@@ -40,6 +42,12 @@ def near_duplicates(a: Signatures, b: Signatures, min_r: float) -> np.ndarray:
     x, y = a.dhash.astype(np.float32), b.dhash.astype(np.float32)
     distance = x @ (1 - y).T + (1 - x) @ y.T
     return (distance == 0) & (correlation(a, b) >= min_r)
+
+
+def near_duplicate_groups(a: Signatures, min_r: float) -> np.ndarray:
+    """Cluster id per file: equal bytes or near duplicates (same rule as above) share an id."""
+    linked = same_bytes(a, a) | near_duplicates(a, a, min_r)
+    return connected_components(csr_matrix(linked), directed=False)[1]
 
 
 def close_to_any(a: Signatures, b: Signatures, min_r: float) -> np.ndarray:
