@@ -127,7 +127,9 @@ model = keras.models.load_model("models/tumor_baseline_seed42.keras")  # image-o
 
 pred = model.predict(x_va, verbose=0).argmax(1)
 result = score(y_va, pred, labels=list(range(len(CLASSES))))
-print(f"validation: accuracy {result['accuracy']:.1%}, macro-F1 {result['macro_f1']:.3f} (n={result['n']})")
+print(
+    f"validation: accuracy {result['accuracy']:.1%}, macro-F1 {result['macro_f1']:.3f} (n={result['n']})"
+)
 ```
 
 Macro-F1 is the metric used in the Results table. The table reports the mean of 3 seeds, so one
