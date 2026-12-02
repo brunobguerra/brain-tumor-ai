@@ -67,6 +67,79 @@ uv run ruff check . && uv run ruff format --check .
 The full run trains 7 models on CPU and took about 1.5 hours on the development machine. Settings
 are in `configs/baseline.yaml`. Models are written to `models/` (not committed).
 
+## Step 3: Add a heatmap to see where your AI is looking
+
+Grad-CAM colours the parts of the scan that pushed the model toward its answer. If it's working, the heat should sit on the tumor, not on the edge of the image.
+
+This project's CNN is Keras, so Grad-CAM is written by hand with `tf.GradientTape` (no extra
+dependency). It uses the last `ReLU` layer, whose output is a 16x16 map before the final pooling.
+
+```python
+from pathlib import Path
+
+import cv2
+import matplotlib.pyplot as plt
+import tensorflow as tf
+from tensorflow import keras
+
+from brain_tumor_ai.preparation.data import CLASSES
+from brain_tumor_ai.preparation.images import load_image
+
+model = keras.models.load_model("models/tumor_baseline_seed42.keras")  # image-only classifier
+last_relu = [layer for layer in model.layers if isinstance(layer, keras.layers.ReLU)][-1]
+grad_model = keras.Model(model.input, [last_relu.output, model.output])
+
+path = Path("...")  # a validation file, try other files to see other scans
+x = load_image(path)[None]  # same image contract as training: grayscale, 128x128, /255
+
+with tf.GradientTape() as tape:
+    maps, probs = grad_model(x, training=False)
+    pred = int(tf.argmax(probs[0]))
+    score = probs[:, pred]
+grads = tape.gradient(score, maps)
+weights = tf.reduce_mean(grads, axis=(1, 2), keepdims=True)
+cam = tf.nn.relu(tf.reduce_sum(weights * maps, axis=-1))[0].numpy()
+heat = cv2.resize(cam / (cam.max() + 1e-8), (128, 128))
+
+plt.imshow(x[0, ..., 0], cmap="gray")
+plt.imshow(heat, cmap="jet", alpha=0.4)
+plt.title(f"predicted: {CLASSES[pred]} ({float(probs[0, pred]):.0%})")
+plt.axis("off")
+plt.show()
+```
+
+The heatmap shows what pushed the model toward its predicted class, which is not always the real
+class. Use validation files here: `Testing` stays locked until the final score. The method is from
+the paper Grad-CAM: Visual Explanations from Deep Networks.
+
+## Step 4: Score it on the validation scans
+
+Run this in `notebooks/02-end-to-end-pipeline.ipynb` after the cell that builds `x_va` and `y_va`
+(the validation images and labels, never used to fit the weights).
+
+```python
+from tensorflow import keras
+
+from brain_tumor_ai.evaluation.metrics import score
+from brain_tumor_ai.preparation.data import CLASSES
+
+model = keras.models.load_model("models/tumor_baseline_seed42.keras")  # image-only classifier
+
+pred = model.predict(x_va, verbose=0).argmax(1)
+result = score(y_va, pred, labels=list(range(len(CLASSES))))
+print(f"validation: accuracy {result['accuracy']:.1%}, macro-F1 {result['macro_f1']:.3f} (n={result['n']})")
+```
+
+Macro-F1 is the metric used in the Results table. The table reports the mean of 3 seeds, so one
+seed will differ from it. This is a validation score, not the final one: the checkpoint and the
+image-only model were chosen on these scans. The 1,600 `Testing` scans stay locked and are scored
+once, through `require_unscored`.
+
+## Next ideas
+
+- Unfreeze the whole model and train a few more epochs with a smaller learning rate (`lr=1e-4`). It usually gets more accurate.
+- Run the heatmap on the scans it gets wrong. That's where you learn the most about what it's really looking at.
+
 ## Structure
 
 ```
