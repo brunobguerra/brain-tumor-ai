@@ -6,10 +6,11 @@ import pytest
 from PIL import Image
 
 from brain_tumor_ai.evaluation.metrics import require_unscored, score_by_group
+from brain_tumor_ai.preparation import matching
 from brain_tumor_ai.preparation.data import list_brisc, sha256
 from brain_tumor_ai.preparation.images import load_image
 from brain_tumor_ai.preparation.matching import close_to_any, signatures, transfer_plane
-from brain_tumor_ai.preparation.split import assign_splits, require_part
+from brain_tumor_ai.preparation.split import assign_splits, require_disjoint, require_part
 
 
 def training_frame(n_per_class=50):
@@ -36,6 +37,19 @@ def test_split_keeps_hash_groups_together_and_is_stratified():
     assert share.between(0.15, 0.25).all()
 
 
+def test_split_keeps_near_duplicate_clusters_together(tmp_path):
+    rows = [noise(tmp_path / f"n{i}.png", i) for i in range(10)]
+    rows += [noise(tmp_path / f"copy{i}.png", i) for i in range(5)]  # same pixels as n0..n4
+    frame = pd.DataFrame(rows)
+    frame["tree"], frame["label"] = "Training", ["a", "b"] * 7 + ["a"]
+    frame["sha256"] = [f"u{i}" for i in range(len(frame))]  # unique, so hash groups split copies
+    groups = matching.near_duplicate_groups(matching.signatures(frame), 0.95)
+    assert all(groups[i] == groups[10 + i] for i in range(5))
+    assert len(set(groups)) == 10
+    frame["part"] = assign_splits(frame, 0.2, groups=groups)
+    assert frame.groupby(groups)["part"].nunique().max() == 1
+
+
 def test_split_is_reproducible():
     frame = training_frame()
     assert assign_splits(frame).equals(assign_splits(frame))
@@ -51,6 +65,18 @@ def test_split_refuses_testing_files():
 def test_require_part_refuses_mixed_rows():
     with pytest.raises(ValueError):
         require_part(pd.DataFrame({"part": ["train", "val"]}), "train")
+
+
+def test_same_path_or_hash_in_train_and_test_is_refused():
+    train = pd.DataFrame({"path": ["a.png", "b.png"], "sha256": ["h1", "h2"]})
+    clean = pd.DataFrame({"path": ["c.png"], "sha256": ["h3"]})
+    same_path = pd.DataFrame({"path": ["a.png"], "sha256": ["h9"]})
+    same_hash = pd.DataFrame({"path": ["z.png"], "sha256": ["h2"]})
+    require_disjoint(train, clean)
+    with pytest.raises(ValueError, match="path"):
+        require_disjoint(train, same_path)
+    with pytest.raises(ValueError, match="sha256"):
+        require_disjoint(train, same_hash)
 
 
 def test_load_image_contract(tmp_path):
